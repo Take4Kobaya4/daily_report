@@ -8,3 +8,10 @@ export function useReportListQuery() {
     queryFn: reportApi.list,
   });
 }
+
+export function useReportDetailQuery(id: string) {
+  return useQuery({
+    queryKey: reportKeys.detail(id),
+    queryFn: () => reportApi.get(id),
+  });
+}

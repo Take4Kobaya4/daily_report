@@ -10,7 +10,7 @@ Better Auth の `username` プラグインを使用し、**ログインID + パ�
 
 | 項目 | 技術 |
 | --- | --- |
-| 認証ライブラリ | Better Auth（未導入） |
+| 認証ライブラリ | Better Auth |
 | 認証方式 | ログインID + パスワード（`username` プラグイン） |
 | セッション管理 | Better Auth に委譲（Cookie + DB セッション） |
 | ユーザーデータ | PostgreSQL（Better Auth 管理のテーブル） |
