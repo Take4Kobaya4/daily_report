@@ -1,4 +1,4 @@
-import type { ReportResponse } from "@/external/dto/report.dto";
+import type { ReportRequest, ReportResponse } from "@/external/dto/report.dto";
 
 export class ApiError extends Error {
   constructor(readonly status: number) {
@@ -15,7 +15,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
-// 作成・詳細・編集・削除は各画面の実装時に追加する
 export const reportApi = {
   list: () => request<ReportResponse[]>("/api/reports"),
+  get: (id: string) => request<ReportResponse>(`/api/reports/${id}`),
+  create: (input: ReportRequest) =>
+    request<ReportResponse>("/api/reports", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  update: (id: string, input: ReportRequest) =>
+    request<ReportResponse>(`/api/reports/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  remove: (id: string) =>
+    request<void>(`/api/reports/${id}`, { method: "DELETE" }),
 };

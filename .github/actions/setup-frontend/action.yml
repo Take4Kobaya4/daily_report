@@ -1,0 +1,22 @@
+name: Setup frontend
+description: pnpm と Node.js を用意し、frontend の依存をインストールする（pnpm のストアはキャッシュする）
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        # バージョンは frontend/package.json の packageManager に合わせる
+        package_json_file: frontend/package.json
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: frontend/pnpm-lock.yaml
+    - name: Install dependencies
+      shell: bash
+      working-directory: frontend
+      # postinstall で Prisma Client も生成される
+      run: pnpm install --frozen-lockfile
+      env:
+        # E2E / Storybook のブラウザテストは CI で実行しないため、ブラウザはダウンロードしない
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"

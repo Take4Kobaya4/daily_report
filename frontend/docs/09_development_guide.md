@@ -211,11 +211,26 @@ pnpm test
 pnpm build
 ```
 
-現状の `package.json` には `typecheck` / `test` スクリプトがなく、`vitest.config.ts` も Storybook 用プロジェクトのみです。CI 整備時に以下を追加してください。
+GitHub Actions（`.github/workflows/ci.yml`）で、Pull Request と main への push のたびに上記 4 つを **並列のジョブ** で実行します（Markdown のみの変更では実行しません）。
 
-- `"typecheck": "tsc --noEmit"`
-- `"test": "vitest run"`
-- Vitest に jsdom 環境の Unit / Component テスト用プロジェクト
+| ジョブ | 内容 | 速度のための工夫 |
+| --- | --- | --- |
+| Biome | `biome ci .`（Lint + Format） | 依存をインストールせず Biome 単体で実行 |
+| Typecheck | `pnpm typecheck` | pnpm ストアをキャッシュ |
+| Test | `pnpm test`（Unit + API 結合） | PostgreSQL をサービスコンテナで起動。ブラウザを使うテストは含めない |
+| Build | `pnpm build` | `.next/cache` をキャッシュ |
+
+### テストの構成（`vitest.config.ts`）
+
+| プロジェクト | 対象ファイル | 環境 |
+| --- | --- | --- |
+| `unit` | `src/**/*.test.{ts,tsx}` | Node。DB・ブラウザ不要 |
+| `integration` | `src/**/*.integration.test.{ts,tsx}` | Node + PostgreSQL（`TEST_DATABASE_URL`、既定は `daily_report_test`） |
+| `storybook` | Story | ブラウザ（`pnpm test` / CI には含めない） |
+
+- 結合テストは Route Handler を直接呼び、セッションのユーザー ID だけを `vi.mock` で差し替えて DB まで通します。
+- テスト用 DB は名前が `_test` で終わる場合だけ使用します（開発用 DB を誤って変更しないため）。前処理は `prisma migrate deploy` のみで、データの片付けは各テストの `beforeEach` で行います。
+- ローカルで初めて結合テストを実行するときは、`pnpm db:up` のあと `daily_report_test` DB を作成してください（`docker exec daily_report_db createdb -U daily_report daily_report_test`）。
 
 チェックを実行していない場合は、実行していないことを明示して報告してください。
 
