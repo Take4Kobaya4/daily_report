@@ -1,0 +1,1 @@
+export { ReportNewPageTemplate } from "./ReportNewPageTemplate";

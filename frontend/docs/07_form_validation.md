@@ -74,7 +74,7 @@ export function useReportForm({ defaultValues, onSubmit }: Params) {
 }
 ```
 
-`@hookform/resolvers` は未導入です。導入時は [../AGENTS.md](../AGENTS.md) に従い事前に確認してください。
+React Compiler が有効なため、本文の値は `watch()` ではなく `useWatch` で読み取ります（`watch()` の結果がメモ化され、プレビューが更新されないことがあるため）。
 
 ### Container
 
@@ -223,4 +223,4 @@ export function ReportCreateContainer({ today }: Props) {
 - **XSS 対策**: 生 HTML を描画しない。`dangerouslySetInnerHTML` を使用しない。
 - リンクは `javascript:` などの危険なスキームを無効化する。
 
-Markdown レンダリングライブラリは未選定です。生 HTML を既定で無効化できるもの（例: `react-markdown` を `rehype-raw` なしで使用）を候補とし、導入前に確認してください。
+Markdown のレンダリングには `react-markdown` + `remark-gfm`（表・チェックリスト・取り消し線）を使用します。`rehype-raw` は使わず `skipHtml` を指定して生 HTML を描画しません。`javascript:` などの危険なスキームは `react-markdown` 既定の `urlTransform` が除去します（`MarkdownPreview.test.tsx` で検証）。
